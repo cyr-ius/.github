@@ -10,9 +10,11 @@ on:
         type: string
         default: version-update:semver-patch,version-update:semver-minor
       merge-method:
+        # A merge commit repeats the title of the pull request: Release Please
+        # would list each update twice in the changelog.
         description: gh pr merge method (merge, squash or rebase).
         type: string
-        default: merge
+        default: squash
 
 permissions:
   contents: read
