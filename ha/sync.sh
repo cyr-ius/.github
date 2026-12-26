@@ -83,6 +83,8 @@ write_dependabot() {
       # Conventional Commits: "ci(deps): ..." for actions, "chore(deps): ..." otherwise
       if [[ $eco == github-actions ]]; then prefix=ci; else prefix=chore; fi
       printf '  - package-ecosystem: "%s"\n    directory: "/"\n    schedule:\n      interval: "weekly"\n' "$eco"
+      # Version updates only: security updates are not delayed
+      printf '    cooldown:\n      default-days: 7\n'
       printf '    commit-message:\n      prefix: "%s"\n      include: "scope"\n' "$prefix"
     done
   } >"$repo/.github/dependabot.yml"
