@@ -16,7 +16,6 @@
 #
 # Workflows and dependabot.yml are always (re)written. Issue and pull request
 # templates are only written when the repository has none, unless --force.
-# The @v1 references of the templates are pinned to the commit v1 points to.
 set -euo pipefail
 
 TEMPLATES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/templates"
@@ -37,7 +36,7 @@ LEGACY_WORKFLOWS=(
 )
 
 usage() {
-  sed -n '2,19s/^# \{0,1\}//p' "$0"
+  sed -n '2,18s/^# \{0,1\}//p' "$0"
   exit "${1:-0}"
 }
 
@@ -59,13 +58,6 @@ PUBLISH_ARGS=(ha/sync.sh)
 $prune && PUBLISH_ARGS+=(--prune)
 $force && PUBLISH_ARGS+=(--force)
 
-# Commit of the published v1 tag (the peeled commit if the tag is annotated).
-WORKFLOWS_SHA=$(git ls-remote https://github.com/cyr-ius/.github 'refs/tags/v1' 'refs/tags/v1^{}' | tail -n 1 | cut -f 1)
-if [[ ! $WORKFLOWS_SHA =~ ^[0-9a-f]{40}$ ]]; then
-  echo "cannot resolve the v1 tag of cyr-ius/.github" >&2
-  exit 1
-fi
-
 # Escape a string for use as a sed replacement.
 sed_escape() {
   printf '%s' "$1" | sed 's/[&/\]/\\&/g'
@@ -74,8 +66,7 @@ sed_escape() {
 render() {
   local src=$1 dest=$2
   mkdir -p "$(dirname "$dest")"
-  sed -e "s/{{NAME}}/$NAME/g" -e "s/{{DOMAIN}}/$DOMAIN/g" -e "s/{{BRANCH}}/$BRANCH/g" \
-    -e "s|\(uses: cyr-ius/\.github/[^@]*\)@v1\$|\1@$WORKFLOWS_SHA # v1|" "$src" >"$dest"
+  sed -e "s/{{NAME}}/$NAME/g" -e "s/{{DOMAIN}}/$DOMAIN/g" -e "s/{{BRANCH}}/$BRANCH/g" "$src" >"$dest"
 }
 
 write_dependabot() {
