@@ -42,3 +42,7 @@ job stays in each library's `python-publish.yml` (environment `release`);
 
 Callers reference workflows by the `v1` tag:
 `uses: cyr-ius/.github/.github/workflows/ha-lint.yml@v1`
+
+`ha/sync.sh` replaces `@v1` with the full SHA of the commit the tag points to
+(`@<sha> # v1`), so keep `@v1` in the templates. Run it again, or let Dependabot
+update the SHA, after moving the tag.
