@@ -54,7 +54,7 @@ jobs:
       - name: Install dependencies
         env:
           EXTRAS: ${{ inputs.extras }}
-          GROUPS: ${{ inputs.groups }}
+          DEP_GROUPS: ${{ inputs.groups }}
           RESOLUTION: ${{ inputs.resolution }}
         run: |
           # Only pass the extras and groups that pyproject.toml defines, so that
@@ -69,7 +69,7 @@ jobs:
           for extra in $EXTRAS; do
             if defined extra "$extra"; then args+=(--extra "$extra"); fi
           done
-          for group in $GROUPS; do
+          for group in $DEP_GROUPS; do
             if defined group "$group"; then args+=(--group "$group"); fi
           done
           if [ -n "$RESOLUTION" ]; then
