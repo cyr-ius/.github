@@ -9,9 +9,23 @@ on:
         type: string
         default: '["3.14", "3.15"]'
       extras:
-        description: Space-separated project extras installed for the tests.
+        description: >-
+          Space-separated project extras installed for the tests, when the
+          project defines them.
         type: string
         default: dev
+      groups:
+        description: >-
+          Space-separated dependency groups (PEP 735) installed for the tests,
+          when the project defines them.
+        type: string
+        default: dev
+      resolution:
+        description: >-
+          uv resolution strategy, such as lowest-direct to test the lower bounds
+          of the dependencies. It re-resolves them, so uv.lock is not enforced.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -40,12 +54,31 @@ jobs:
       - name: Install dependencies
         env:
           EXTRAS: ${{ inputs.extras }}
+          DEP_GROUPS: ${{ inputs.groups }}
+          RESOLUTION: ${{ inputs.resolution }}
         run: |
+          # Only pass the extras and groups that pyproject.toml defines, so that
+          # a project may use either.
+          defined() {
+            python3 -c 'import sys, tomllib
+          data = tomllib.load(open("pyproject.toml", "rb"))
+          table = data.get("project", {}).get("optional-dependencies", {}) if sys.argv[1] == "extra" else data.get("dependency-groups", {})
+          sys.exit(sys.argv[2] not in table)' "$1" "$2"
+          }
           args=()
           for extra in $EXTRAS; do
-            args+=(--extra "$extra")
+            if defined extra "$extra"; then args+=(--extra "$extra"); fi
           done
+          for group in $DEP_GROUPS; do
+            if defined group "$group"; then args+=(--group "$group"); fi
+          done
+          if [ -n "$RESOLUTION" ]; then
+            args+=(--resolution "$RESOLUTION")
+          elif [ -f uv.lock ]; then
+            args+=(--locked)
+          fi
           uv sync "${args[@]}"
 
       - name: Run pytest
-        run: uv run pytest
+        # The environment was just synced: do not let uv run re-resolve it.
+        run: uv run --no-sync pytest

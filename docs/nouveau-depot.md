@@ -218,6 +218,11 @@ installés : `lint / lint` et un `tests / pytest (<version>)` par version de Pyt
 
 - Sans dossier `tests/`, retirez les deux entrées `tests / pytest (...)`.
 - Si `tests.yml` passe d'autres versions (`python-versions`), mettez une entrée par version.
+- `py-tests.yml` installe l'extra `dev` ou le groupe `dev` (`[dependency-groups]`), selon ce
+  que définit `pyproject.toml`, et impose `uv.lock` (`uv sync --locked`) quand il existe. Pour
+  tester les bornes basses des dépendances, ajoutez un workflow propre au dépôt (par exemple
+  `tests-lowest.yml`, que la synchronisation ne touche pas) qui l'appelle avec
+  `resolution: lowest-direct`.
 - Le ruleset ne bloque pas le push du tag : il ne vise que la branche par défaut.
 
 ### 3. Configurer PyPI et le dépôt
