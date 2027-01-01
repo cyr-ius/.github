@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   stale:
-    if: github.repository_owner == 'cyr-ius'
+    if: contains(fromJSON('["cyr-ius", "sec-review"]'), github.repository_owner)
     runs-on: ubuntu-latest
     permissions:
       issues: write

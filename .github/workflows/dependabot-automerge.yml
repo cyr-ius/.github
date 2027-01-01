@@ -22,7 +22,7 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository_owner == 'cyr-ius'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && contains(fromJSON('["cyr-ius", "sec-review"]'), github.repository_owner)
     permissions:
       contents: write
       pull-requests: write
